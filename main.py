@@ -4,33 +4,34 @@ from collections import deque
 def bfs(grid, R, C, s, e):
     if s == e:
         return 0
-    dist = [-1] * (R * C)
-    dist[s] = 0
-    q = deque([s])
-    while q:
-        cur = q.popleft()
-        d = dist[cur] + 1
-        r, c = divmod(cur, C)
-        # up
-        nb = cur - C
-        if r > 0 and dist[nb] < 0 and grid[nb] != 35:
-            if nb == e: return d
-            dist[nb] = d; q.append(nb)
-        # down
-        nb = cur + C
-        if r < R - 1 and dist[nb] < 0 and grid[nb] != 35:
-            if nb == e: return d
-            dist[nb] = d; q.append(nb)
-        # left
-        nb = cur - 1
-        if c > 0 and dist[nb] < 0 and grid[nb] != 35:
-            if nb == e: return d
-            dist[nb] = d; q.append(nb)
-        # right
-        nb = cur + 1
-        if c < C - 1 and dist[nb] < 0 and grid[nb] != 35:
-            if nb == e: return d
-            dist[nb] = d; q.append(nb)
+    # level-by-level BFS: a bytearray marks visited cells, so no per-cell
+    # distance array is needed; the level counter is the distance.
+    seen = bytearray(R * C)
+    seen[s] = 1
+    frontier = [s]
+    dist = 0
+    while frontier:
+        dist += 1
+        nxt = []
+        for cur in frontier:
+            r, c = divmod(cur, C)
+            nb = cur - C
+            if r > 0 and not seen[nb] and grid[nb] != 35:
+                if nb == e: return dist
+                seen[nb] = 1; nxt.append(nb)
+            nb = cur + C
+            if r < R - 1 and not seen[nb] and grid[nb] != 35:
+                if nb == e: return dist
+                seen[nb] = 1; nxt.append(nb)
+            nb = cur - 1
+            if c > 0 and not seen[nb] and grid[nb] != 35:
+                if nb == e: return dist
+                seen[nb] = 1; nxt.append(nb)
+            nb = cur + 1
+            if c < C - 1 and not seen[nb] and grid[nb] != 35:
+                if nb == e: return dist
+                seen[nb] = 1; nxt.append(nb)
+        frontier = nxt
     return -1
 
 def main():
